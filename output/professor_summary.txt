@@ -1,0 +1,98 @@
+STEP 1 - DATA LOADING & EDA
+Dataset path: C:\Users\cheta\OneDrive\Desktop\Machine-learning-proj\archive\creditcard.csv
+Rows and columns: 284,807 rows, 31 columns
+Missing values found: 0
+Class distribution in full dataset:
+        count  percentage
+Class                    
+0      284315   99.827251
+1         492    0.172749
+
+STEP 2 - PREPROCESSING
+Stratified sample shape used for clustering: (10000, 31)
+Ground truth labels saved separately as ground_truth.
+Class distribution in sample:
+Class
+0    9983
+1      17
+
+STEP 3 - PCA FOR VISUALIZATION
+PCA explained variance ratio: PC1=0.1194, PC2=0.0930
+
+STEP 4 - K-MEANS CLUSTERING
+KMeans baseline k = 4. The elbow is weak, so KMeans is used mainly as a comparison method.
+
+KMeans clusters in simple words:
+                transactions  average_amount  fraud_percent                          interpretation
+KMeans_Cluster                                                                                     
+0                       4842           53.90           0.17                          Normal Cluster
+1                       4618           73.36           0.11                      Early Time Cluster
+2                        284          895.50           0.00                      High Value Cluster
+3                        256           43.13           1.56  Low Amount Cluster / Late Time Cluster
+
+STEP 5 - DBSCAN CLUSTERING (CORE OF PROJECT)
+Total DBSCAN clusters found (excluding noise): 45
+Total noise points (-1), treated as Ghost Transactions: 2727
+Percentage of sample that are ghosts: 27.27%
+
+STEP 6 - GHOST TRANSACTION DEEP DIVE ANALYSIS
+
+Simple Amount comparison:
+                      group  average_amount  median_amount
+Normal legitimate non-ghost           52.69          18.60
+         Ground-truth fraud          116.24          17.06
+         Ghost transactions          176.74          39.00
+
+Simple Time comparison:
+             group  average_hour_of_day middle_80_percent_hours
+Other transactions                14.80              7.80-21.92
+Ghost transactions                13.86              4.04-21.89
+
+c) Class breakdown of Ghost Transactions:
+       count  percentage
+Class                   
+0       2711   99.413275
+1         16    0.586725
+
+Important finding: ghosts captured 16 of 17 fraud cases (94.12%).
+Fraud rate in ghosts is 0.59% versus 0.17% in the full sample, about 3.5x higher.
+
+d) Simple feature comparison:
+                       average_amount  average_time_seconds
+Normal cluster points           53.90              95936.47
+Fraud points                   116.24              87479.94
+Ghost points                   176.74              97184.86
+
+e) Silhouette scores:
+KMeans silhouette score: 0.1061
+DBSCAN silhouette score excluding noise: -0.0003
+
+STEP 7 - ALGORITHM COMPARISON TABLE
+                Metric K-Means            DBSCAN
+    Number of clusters       4                45
+        Handles noise?      No               Yes
+    Ghost points found     N/A       2727 points
+% of dataset as ghosts     N/A            27.27%
+      Silhouette Score    0.11             -0.00
+       Fraud in ghosts     N/A             0.59%
+  Fraud cases captured     N/A 16 of 17 (94.12%)
+
+STEP 8 - FINAL VISUALIZATION DASHBOARD
+
+STEP 9 - CONCLUSIONS
+=== GHOST TRANSACTION ANALYSIS - KEY FINDINGS ===
+1. Total transactions analysed: 10000
+2. KMeans was used as a baseline with k=4; the elbow was weak.
+3. DBSCAN found 2727 Ghost Transactions (27.27% of the sample).
+4. Of ghost transactions, 0.59% were labelled fraud in ground truth
+5. Ghosts captured 16 of 17 fraud cases (94.12%)
+6. Fraud was about 3.5x more concentrated in ghosts than in the full sample
+7. Ghost transactions show higher mean Amount than normal
+8. Ghost transactions are concentrated in Time range: 4.04-21.89 hour-of-day (10th-90th percentile)
+9. Conclusion: Ghost Transactions are best explained as an anomaly review group. They are not automatically fraud, but they contain a much higher share of fraud and catch most fraud cases in the sample.
+
+Saved outputs:
+1. ghost_transactions_dashboard.png - one-page visual summary
+2. professor_summary.txt - short written explanation
+3. algorithm_comparison.csv - KMeans vs DBSCAN table
+4. ghost_transactions.csv - simplified list of ghost transactions

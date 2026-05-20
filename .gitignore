@@ -1,0 +1,11 @@
+# Python cache and virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local scratch/output folders
+.tmp/
+
+# Project dataset
+archive/creditcard.csv

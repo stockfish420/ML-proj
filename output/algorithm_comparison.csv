@@ -1,0 +1,8 @@
+Metric,K-Means,DBSCAN
+Number of clusters,4,45
+Handles noise?,No,Yes
+Ghost points found,N/A,2727 points
+% of dataset as ghosts,N/A,27.27%
+Silhouette Score,0.11,-0.00
+Fraud in ghosts,N/A,0.59%
+Fraud cases captured,N/A,16 of 17 (94.12%)
